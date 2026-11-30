@@ -51,8 +51,8 @@ $pageFixed=!empty($dsPage['fixed']);
 <meta name="theme-color" content="#090b0f">
 <title><?= $e($title) ?> · <?= $e($appName) ?></title>
 <meta name="description" content="<?= $e($appName) ?> - Comunidad MU Online clásica 0.97k">
-<link rel="stylesheet" href="/public/assets/css/omega.css?v=273">
-<script defer src="/public/assets/js/omega.js?v=240"></script>
+<link rel="stylesheet" href="/public/assets/css/omega.css?v=274">
+<script defer src="/public/assets/js/omega.js?v=241"></script>
 <?= $moduleHeadHtml ?>
 <?php if(!empty($monetizationContext['enabled'])): ?>
 <?= (string)($monetizationContext['headHtml']??'') ?>
@@ -132,8 +132,13 @@ $pageFixed=!empty($dsPage['fixed']);
 
     <nav class="main-nav" aria-label="Navegación principal">
         <div class="container nav-inner">
-            <button class="nav-toggle" type="button" aria-label="Abrir menú">☰</button>
-            <div class="nav-links">
+            <button class="nav-toggle" type="button"
+                    aria-label="Abrir menú"
+                    aria-expanded="false"
+                    aria-controls="omega-main-menu">
+                <span class="nav-toggle-icon" aria-hidden="true">☰</span>
+            </button>
+            <div class="nav-links" id="omega-main-menu">
                 <a class="<?= $active==='home'?'active':'' ?>" href="/">Inicio</a>
                 <a class="<?= $active==='news'?'active':'' ?>" href="/news">Noticias</a>
                 <a class="<?= $active==='guides'?'active':'' ?>" href="/guides">Guías</a>
