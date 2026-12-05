@@ -116,8 +116,8 @@ final class DesignStudio
             'theme_panel'       => '#141820',
             'theme_text'        => '#f4f0e8',
             'theme_border'      => '#282f3b',
-            'theme_accent'      => '#d5a33d',
-            'theme_accent2'     => '#f2c565',
+            'theme_accent'      => '#5096f3',
+            'theme_accent2'     => '#a4cbff',
             'theme_radius'      => '10',
 
             'hero_enabled'      => '0',

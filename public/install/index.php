@@ -147,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $muDatabase = $_SESSION['omega_install_mu_database'] ?? null;
             $cmsDatabase = $_SESSION['omega_install_cms_database'] ?? null;
             if (!$sql || !$muDatabase || !$cmsDatabase) throw new RuntimeException('Faltan datos de pasos anteriores.');
-            $appName = trim((string)post('app_name','Omega MU'));
+            $appName = trim((string)post('app_name','SkynetMU'));
             $appUrl = rtrim(trim((string)post('app_url')), '/');
             $timezone = trim((string)post('timezone','America/Santiago'));
             if ($appName === '') throw new RuntimeException('Indica el nombre del servidor/web.');
@@ -272,7 +272,7 @@ elseif ($step === 5) {
 }
 elseif ($step === 6) {
     $guess = ((!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https':'http').'://'.($_SERVER['HTTP_HOST']??'localhost');
-    echo '<div class="card"><h2>Identidad del sitio</h2><p>Último paso. Omega guardará la configuración y bloqueará <code>/install</code>.</p><form method="post" class="formgrid"><input type="hidden" name="_csrf" value="'.h($csrf).'"><input type="hidden" name="action" value="finish"><label>Nombre del servidor / web<input name="app_name" required value="Omega MU"></label><label>Dominio / URL<input name="app_url" type="url" required value="'.h($guess).'"></label><label>Zona horaria<input name="timezone" required value="America/Santiago"></label><div class="full summary"><b>Driver:</b> MuEmu 0.97k Kayito<br><b>Base MU:</b> '.h($_SESSION['omega_install_mu_database']??'').'<br><b>Base CMS:</b> '.h($_SESSION['omega_install_cms_database']??'').'<br><b>Administrador:</b> '.h($_SESSION['omega_install_admin']['username']??'').'</div><div class="full actions"><a class="btn" href="'.installer_url(5).'">Atrás</a><button class="btn primary">Finalizar instalación</button></div></form></div>';
+    echo '<div class="card"><h2>Identidad del sitio</h2><p>Último paso. Omega guardará la configuración y bloqueará <code>/install</code>.</p><form method="post" class="formgrid"><input type="hidden" name="_csrf" value="'.h($csrf).'"><input type="hidden" name="action" value="finish"><label>Nombre del servidor / web<input name="app_name" required value="SkynetMU"></label><label>Dominio / URL<input name="app_url" type="url" required value="'.h($guess).'"></label><label>Zona horaria<input name="timezone" required value="America/Santiago"></label><div class="full summary"><b>Driver:</b> MuEmu 0.97k Kayito<br><b>Base MU:</b> '.h($_SESSION['omega_install_mu_database']??'').'<br><b>Base CMS:</b> '.h($_SESSION['omega_install_cms_database']??'').'<br><b>Administrador:</b> '.h($_SESSION['omega_install_admin']['username']??'').'</div><div class="full actions"><a class="btn" href="'.installer_url(5).'">Atrás</a><button class="btn primary">Finalizar instalación</button></div></form></div>';
 }
 
 renderFooter();

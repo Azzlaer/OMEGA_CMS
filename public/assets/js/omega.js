@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
  });
 
- const mq=window.matchMedia('(min-width:721px)');
+ const mq=window.matchMedia('(min-width:901px)');
  const resetDesktop=()=>{
   if(mq.matches) setOpen(false);
  };
