@@ -1,123 +1,112 @@
 <?php
 use Omega\Core\Security;
+use Omega\GameServer\Drivers\MuEmu097kKayito\CharacterClass;
+
 $e = [Security::class, 'e'];
 $news = $news ?? [];
-$topLevel = $topLevel ?? [];
 $topReset = $topReset ?? [];
+$topGuilds = $topGuilds ?? [];
 $nameRenderer = $nameRenderer ?? null;
+$online = $stats['online'] ?? null;
+$heroMedia = $heroMedia ?? [];
+$hasHeroMedia = !empty($heroMedia['enabled']) && !empty($heroMedia['url']);
 ?>
-<section class="hero">
-    <div class="hero-overlay"></div>
-    <div class="container hero-content">
-        <div class="hero-copy">
-            <span class="eyebrow">MU ONLINE · 0.97K</span>
-            <h1>El mundo de MU<br><em>vuelve a sus raíces.</em></h1>
-            <p>Una experiencia clásica, competitiva y estable. Crea tu cuenta, forma tu guild y conquista el ranking.</p>
-            <div class="hero-actions">
-                <a class="btn btn-primary" href="/register">Crear cuenta</a>
-                <a class="btn btn-ghost" href="/downloads">Descargar cliente</a>
-            </div>
-            <div class="hero-meta">
-                <span><b><?= number_format((int)($stats['online'] ?? 0)) ?></b> Online</span>
-                <span><b><?= number_format((int)($stats['accounts'] ?? 0)) ?></b> Cuentas</span>
-                <span><b><?= number_format((int)($stats['guilds'] ?? 0)) ?></b> Guilds</span>
-            </div>
-        </div>
-        <div class="hero-panel">
-            <div class="hero-panel-title">Estado del Reino</div>
-            <div class="hero-status-row"><span>GameServer</span><strong class="online">ONLINE</strong></div>
-            <div class="hero-status-row"><span>Versión</span><strong>0.97k</strong></div>
-            <div class="hero-status-row"><span>Database</span><strong>MuOnline97</strong></div>
-            <div class="hero-status-row"><span>Conectados</span><strong><?= number_format((int)($stats['online'] ?? 0)) ?></strong></div>
-            <a class="panel-link" href="/info">Ver información del servidor →</a>
-        </div>
-    </div>
-</section>
-
-<section class="section">
-<div class="container">
-    <div class="section-heading">
-        <div><span class="eyebrow">ACTUALIDAD</span><h2>Últimas noticias</h2></div>
-        <a href="/news">Ver todas →</a>
-    </div>
-
-    <?php if (!$news): ?>
-    <div class="empty-state">
-        <span class="empty-icon">Ω</span>
-        <h3>Omega MU CMS ya está listo</h3>
-        <p>Tu sistema de noticias está conectado. Cuando publiques la primera noticia desde el AdminCP aparecerá aquí.</p>
-    </div>
-    <?php else: ?>
-    <div class="news-grid">
-        <?php foreach ($news as $n): ?>
-        <article class="news-card <?= !empty($n['featured'])?'featured':'' ?>">
-            <div class="news-art">
-                <span><?= $e(mb_strtoupper((string)($n['category'] ?: 'NOTICIA'))) ?></span>
-            </div>
-            <div class="news-content">
-                <div class="news-date"><?= $e(date('d.m.Y', strtotime((string)($n['published_at'] ?: $n['created_at'])))) ?></div>
-                <h3><a href="/news/<?= rawurlencode((string)$n['slug']) ?>"><?= $e($n['title']) ?></a></h3>
-                <p><?= $e($n['summary'] ?: mb_substr(strip_tags((string)$n['content']), 0, 150).'…') ?></p>
-                <a class="read-more" href="/news/<?= rawurlencode((string)$n['slug']) ?>">Leer noticia →</a>
-            </div>
-        </article>
-        <?php endforeach; ?>
-    </div>
+<section class="skynet-hero<?= $hasHeroMedia ? ' has-media' : '' ?>"
+    <?php if ($hasHeroMedia): ?>style="--skynet-hero-height:<?= (int)$heroMedia['height'] ?>px"<?php endif; ?>>
+    <?php if ($hasHeroMedia): ?>
+        <?php require __DIR__.'/hero_media.php'; ?>
     <?php endif; ?>
-</div>
+    <div class="container skynet-hero-inner">
+        <p class="eyebrow">MU Online clásico · <?= $e($serverVersion) ?></p>
+        <h1><?= $e($appName) ?></h1>
+        <p class="skynet-hero-tagline">Tu historia empieza en Lorencia.</p>
+        <p class="skynet-hero-copy">Reúne a tu clan, domina los eventos y escala el ranking de resets.</p>
+        <div class="skynet-actions">
+            <a class="btn btn-primary" href="/downloads">Descargar cliente</a>
+            <a class="btn btn-ghost" href="<?= empty($loggedAccount) ? '/register' : '/account' ?>">
+                <?= empty($loggedAccount) ? 'Crear cuenta' : 'Mi cuenta' ?>
+            </a>
+        </div>
+    </div>
 </section>
 
-<section class="section section-dark">
-<div class="container">
-    <div class="section-heading">
-        <div><span class="eyebrow">COMPETENCIA</span><h2>Hall of Fame</h2></div>
-        <a href="/rankings">Todos los rankings →</a>
-    </div>
-    <div class="ranking-columns">
-        <div class="ranking-card">
-            <div class="ranking-card-head"><h3>Top Nivel</h3><span>LEVEL</span></div>
-            <div class="ranking-list">
-            <?php foreach ($topLevel as $i=>$char): ?>
-                <a class="rank-row" href="/rankings">
-                    <span class="rank-pos"><?= $i+1 ?></span>
-                    <span class="rank-avatar class-<?= (int)$char['Class'] ?>"><?= $e(substr((string)$char['Name'],0,1)) ?></span>
-                    <span class="rank-name"><?= $nameRenderer?$nameRenderer->render((string)$char['Name'],['area'=>'home-ranking','class'=>(int)($char['Class']??-1)]):$e($char['Name']) ?><small><?= $e(\Omega\GameServer\Drivers\MuEmu097kKayito\CharacterClass::name((int)$char['Class'])) ?></small></span>
-                    <strong><?= number_format((int)$char['cLevel']) ?></strong>
-                </a>
-            <?php endforeach; ?>
-            </div>
-        </div>
-
-        <div class="ranking-card">
-            <div class="ranking-card-head"><h3>Top Reset</h3><span>RESETS</span></div>
-            <div class="ranking-list">
-            <?php foreach ($topReset as $i=>$char): ?>
-                <a class="rank-row" href="/rankings?type=reset">
-                    <span class="rank-pos"><?= $i+1 ?></span>
-                    <span class="rank-avatar class-<?= (int)$char['Class'] ?>"><?= $e(substr((string)$char['Name'],0,1)) ?></span>
-                    <span class="rank-name"><?= $nameRenderer?$nameRenderer->render((string)$char['Name'],['area'=>'home-ranking','class'=>(int)($char['Class']??-1)]):$e($char['Name']) ?><small>Lv. <?= number_format((int)$char['cLevel']) ?></small></span>
-                    <strong><?= number_format((int)$char['ResetCount']) ?></strong>
-                </a>
-            <?php endforeach; ?>
-            </div>
-        </div>
-
-        <aside class="quick-card">
-            <span class="eyebrow">COMIENZA AHORA</span>
-            <h3>Tu leyenda empieza en Lorencia.</h3>
-            <p>Regístrate, descarga el cliente y entra al servidor.</p>
-            <a class="btn btn-primary full" href="/register">Crear cuenta</a>
-            <a class="btn btn-ghost full" href="/downloads">Descargas</a>
-        </aside>
+<div class="skynet-status">
+    <div class="container skynet-status-inner">
+        <a href="/online" class="skynet-population<?= $online === null ? ' is-unavailable' : '' ?>">
+            <?= $online === null ? 'Conectados: dato no disponible' : number_format((int)$online).' jugadores conectados' ?>
+        </a>
+        <?php if (($expRate ?? '') !== ''): ?><span>EXP <strong><?= $e($expRate) ?></strong></span><?php endif; ?>
+        <?php if (($dropRate ?? '') !== ''): ?><span>Drop <strong><?= $e($dropRate) ?></strong></span><?php endif; ?>
+        <a class="skynet-status-info" href="/info">Información del servidor</a>
     </div>
 </div>
+
+<section class="section skynet-section">
+    <div class="container">
+        <div class="section-heading">
+            <h2>Competencia</h2>
+            <a href="/rankings">Ver rankings</a>
+        </div>
+        <div class="ranking-columns skynet-rankings">
+            <article class="ranking-card">
+                <div class="ranking-card-head"><h3>Top resets</h3><a href="/rankings?type=reset">Tabla completa</a></div>
+                <?php if (!$topReset): ?><p class="skynet-empty">Todavía no hay posiciones disponibles.</p><?php endif; ?>
+                <?php foreach ($topReset as $i=>$char): ?>
+                    <a class="rank-row" href="/character/<?= rawurlencode((string)$char['Name']) ?>">
+                        <span class="rank-pos"><?= $i+1 ?></span>
+                        <span class="rank-name"><?= $nameRenderer
+                            ? $nameRenderer->render((string)$char['Name'], ['area'=>'home-ranking','class'=>(int)$char['Class']])
+                            : $e($char['Name']) ?>
+                            <small><?= $e(CharacterClass::name((int)$char['Class'])) ?></small>
+                        </span>
+                        <strong><?= number_format((int)$char['ResetCount']) ?> <small>resets</small></strong>
+                    </a>
+                <?php endforeach; ?>
+            </article>
+            <article class="ranking-card">
+                <div class="ranking-card-head"><h3>Top clanes</h3><a href="/rankings?type=guilds&amp;sort=score">Tabla completa</a></div>
+                <?php if (!$topGuilds): ?><p class="skynet-empty">Todavía no hay clanes en el ranking.</p><?php endif; ?>
+                <?php foreach ($topGuilds as $i=>$guild): ?>
+                    <a class="rank-row" href="/rankings?type=guilds&amp;sort=score&amp;q=<?= rawurlencode((string)$guild['G_Name']) ?>">
+                        <span class="rank-pos"><?= $i+1 ?></span>
+                        <span class="rank-name"><?= $e($guild['G_Name']) ?><small>Líder: <?= $e($guild['G_Master']) ?></small></span>
+                        <strong><?= number_format((int)$guild['G_Score']) ?> <small>pts</small></strong>
+                    </a>
+                <?php endforeach; ?>
+            </article>
+        </div>
+    </div>
 </section>
 
-<section class="section">
-<div class="container feature-strip">
-    <div><span>⚔</span><strong>Old School PvP</strong><small>Combate clásico 0.97k</small></div>
-    <div><span>🏰</span><strong>Guild System</strong><small>Compite por el primer lugar</small></div>
-    <div><span>✦</span><strong>Eventos</strong><small>Blood Castle & Devil Square</small></div>
-    <div><span>🛡</span><strong>CMS Seguro</strong><small>PDO, CSRF y módulos aislados</small></div>
-</div>
+<section class="section skynet-section skynet-updates">
+    <div class="container">
+        <div class="section-heading">
+            <h2>Novedades</h2>
+            <a href="/news">Ver noticias</a>
+        </div>
+        <?php if (!$news): ?>
+            <p class="skynet-empty">Todavía no hay noticias publicadas.</p>
+        <?php else: ?>
+            <div class="skynet-news">
+                <?php foreach ($news as $n): ?>
+                    <?php
+                    $date = strtotime((string)($n['published_at'] ?: $n['created_at']));
+                    $summary = $n['summary'] ?: mb_strimwidth(trim(strip_tags((string)$n['content'])), 0, 150, '…');
+                    ?>
+                    <article class="skynet-news-card<?= !empty($n['featured']) ? ' is-featured' : '' ?>">
+                        <div class="skynet-news-meta">
+                            <span><?= $e($n['category'] ?: 'Noticia') ?></span>
+                            <?php if ($date !== false): ?><time datetime="<?= date('Y-m-d', $date) ?>"><?= date('d/m/Y', $date) ?></time><?php endif; ?>
+                        </div>
+                        <h3><a href="/news/<?= rawurlencode((string)$n['slug']) ?>"><?= $e($n['title']) ?></a></h3>
+                        <?php if ($summary !== ''): ?><p><?= $e($summary) ?></p><?php endif; ?>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+        <div class="skynet-resource-links">
+            <a href="/guides">Guías para empezar</a>
+            <a href="/changelog">Historial de cambios</a>
+        </div>
+    </div>
 </section>

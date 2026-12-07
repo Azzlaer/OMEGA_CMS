@@ -89,19 +89,31 @@ try{
     }
 }catch(Throwable){}
 Security::headers($monetization->securityGoogleEnabled(),$hcaptcha->enabled(),$moduleCspOrigins);
-$appName = (string)($appConfig['name'] ?? 'Omega MU');
+$appName = (string)($appConfig['name'] ?? 'SkynetMU');
 $modules = (new ModuleManager($root.'/modules'))->discover();
 
 function renderPage(string $root, string $appName, Driver $driver, AccountAuth $auth, AdminAccess $adminAccess, string $template, array $data=[]): string {
-    global $moduleRuntime,$designStudio,$monetization;
+    global $moduleRuntime,$designStudio,$monetization,$appConfig;
 
     try { $stats = $driver->statistics(); }
-    catch (Throwable $e) { $stats = ['online'=>0,'accounts'=>0,'characters'=>0,'guilds'=>0]; }
+    catch (Throwable) { $stats = ['online'=>null,'accounts'=>0,'characters'=>0,'guilds'=>0]; }
 
-    $body = View::render($template, $data + ['stats'=>$stats]);
+    $requestUri = (string)($_SERVER['REQUEST_URI'] ?? '/');
+    $design = $designStudio->publicContext($template, (string)($data['active'] ?? 'home'), $requestUri);
+    $serverVersion = (string)$appConfig['server_version'];
+
     $loggedAccount=$auth->currentId();
+    $body = View::render($template, $data + [
+        'stats'=>$stats,
+        'appName'=>$appName,
+        'serverVersion'=>$serverVersion,
+        'expRate'=>$appConfig['exp_rate'],
+        'dropRate'=>$appConfig['drop_rate'],
+        'loggedAccount'=>$loggedAccount,
+        'heroMedia'=>$design['hero'] ?? [],
+    ]);
     $isAdmin=$adminAccess->isAdmin($loggedAccount);
-    $requestPath=parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    $requestPath=parse_url($requestUri, PHP_URL_PATH) ?: '/';
 
     $moduleContext=[
         'template'=>$template,
@@ -130,20 +142,15 @@ function renderPage(string $root, string $appName, Driver $driver, AccountAuth $
         'title'=>$data['title'] ?? 'Inicio',
         'active'=>$data['active'] ?? 'home',
         'body'=>$body,
-        'stats'=>$stats,
         'appName'=>$appName,
-        'serverVersion'=>'MuEmu 0.97k Kayito',
+        'serverVersion'=>$serverVersion,
         'loggedAccount'=>$loggedAccount,
         'isAdmin'=>$isAdmin,
         'moduleHeadHtml'=>$moduleHeadHtml,
         'moduleZones'=>$moduleZones,
         'monetization'=>$monetization,
         'monetizationContext'=>$monetizationContext,
-        'design'=>$designStudio->publicContext(
-            $template,
-            (string)($data['active'] ?? 'home'),
-            (string)($_SERVER['REQUEST_URI'] ?? '/')
-        ),
+        'design'=>$design,
     ]);
 }
 
@@ -301,10 +308,12 @@ try {
 
     if ($path === '/') {
         try { $news = $newsRepo->latest(3); } catch(Throwable $e) { $news=[]; }
+        try { $topReset = $driver->ranking('reset',3); } catch (Throwable) { $topReset = []; }
+        try { $topGuilds = $driver->guildRanking(3); } catch (Throwable) { $topGuilds = []; }
         echo renderPage($root,$appName,$driver,$auth,$adminAccess,'home',[
             'title'=>'Inicio','active'=>'home','news'=>$news,
-            'topLevel'=>$driver->ranking('level',5),
-            'topReset'=>$driver->ranking('reset',5),
+            'topReset'=>$topReset,
+            'topGuilds'=>$topGuilds,
             'nameRenderer'=>$nameRenderer,
         ]);
         exit;
@@ -586,15 +595,16 @@ try {
     }
 
     if ($path === '/info') {
+        $info = '<div class="info-grid"><div><span>Versión</span><strong>'.Security::e($appConfig['server_version']).'</strong></div>';
+        foreach (['exp_rate'=>'Experiencia','drop_rate'=>'Drop'] as $key=>$label) {
+            if ($appConfig[$key] !== '') {
+                $info .= '<div><span>'.$label.'</span><strong>'.Security::e($appConfig[$key]).'</strong></div>';
+            }
+        }
         echo renderPage($root,$appName,$driver,$auth,$adminAccess,'simple',[
-            'title'=>'Información','active'=>'info','eyebrow'=>'SERVIDOR','heading'=>'Información del Reino',
-            'lead'=>'Omega MU está conectado directamente a los files MuEmu 0.97k Kayito.',
-            'content'=>'<div class="info-grid">
-                <div><span>Versión</span><strong>0.97k</strong></div>
-                <div><span>Engine</span><strong>MuEmu Kayito</strong></div>
-                <div><span>Database</span><strong>MuOnline97</strong></div>
-                <div><span>CMS</span><strong>Omega MU 2.0</strong></div>
-            </div><p class="muted-copy">Las rates, resets, comandos y reglas serán administrables mediante módulos del CMS para evitar valores hardcodeados.</p>'
+            'title'=>'Información','active'=>'info','eyebrow'=>'MU ONLINE','heading'=>'Información del servidor',
+            'lead'=>$appName,
+            'content'=>$info.'</div><p><a class="btn btn-ghost" href="/guides">Ver guías</a></p>',
         ]);
         exit;
     }

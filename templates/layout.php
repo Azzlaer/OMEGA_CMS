@@ -1,12 +1,11 @@
 <?php
 use Omega\Core\Security;
 $e = [Security::class, 'e'];
-$title = $title ?? 'Omega MU';
+$title = $title ?? 'SkynetMU';
 $active = $active ?? 'home';
 $body = $body ?? '';
-$stats = $stats ?? ['online'=>0,'accounts'=>0,'characters'=>0,'guilds'=>0];
-$appName = $appName ?? 'Omega MU';
-$serverVersion = $serverVersion ?? 'MuEmu 0.97k';
+$appName = $appName ?? 'SkynetMU';
+$serverVersion = $serverVersion ?? '0.97k';
 $loggedAccount = $loggedAccount ?? null;
 $isAdmin = $isAdmin ?? false;
 $moduleHeadHtml = $moduleHeadHtml ?? '';
@@ -22,14 +21,22 @@ $design=$design??[];
 $ds=$design['settings']??[];
 $dsPage=$design['page']??[];
 $dsHero=$design['hero']??[];
+$hasHeaderMedia = $active !== 'home' && !empty($dsHero['enabled']) && !empty($dsHero['url']);
+$navItems = [
+    'home'=>['/','Inicio'],
+    'news'=>['/news','Noticias'],
+    'rankings'=>['/rankings','Rankings'],
+    'guides'=>['/guides','Guías'],
+    'downloads'=>['/downloads','Descargas'],
+];
 
 $cssVars=[
     '--bg'=>(string)($ds['theme_bg']??'#090b0f'),
     '--panel'=>(string)($ds['theme_panel']??'#141820'),
     '--text'=>(string)($ds['theme_text']??'#f4f0e8'),
     '--line'=>(string)($ds['theme_border']??'#282f3b'),
-    '--gold'=>(string)($ds['theme_accent']??'#d5a33d'),
-    '--gold2'=>(string)($ds['theme_accent2']??'#f2c565'),
+    '--gold'=>(string)($ds['theme_accent']??'#5096f3'),
+    '--gold2'=>(string)($ds['theme_accent2']??'#a4cbff'),
     '--omega-radius'=>((int)($ds['theme_radius']??10)).'px',
 ];
 $cssVarText='';
@@ -50,9 +57,10 @@ $pageFixed=!empty($dsPage['fixed']);
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090b0f">
 <title><?= $e($title) ?> · <?= $e($appName) ?></title>
-<meta name="description" content="<?= $e($appName) ?> - Comunidad MU Online clásica 0.97k">
+<meta name="description" content="<?= $e($appName) ?> - Comunidad MU Online clásica <?= $e($serverVersion) ?>">
 <link rel="stylesheet" href="/public/assets/css/omega.css?v=274">
-<script defer src="/public/assets/js/omega.js?v=241"></script>
+<link rel="stylesheet" href="/public/assets/css/skynet.css?v=1">
+<script defer src="/public/assets/js/omega.js?v=242"></script>
 <?= $moduleHeadHtml ?>
 <?php if(!empty($monetizationContext['enabled'])): ?>
 <?= (string)($monetizationContext['headHtml']??'') ?>
@@ -62,7 +70,7 @@ $pageFixed=!empty($dsPage['fixed']);
 :root{<?= $e($cssVarText) ?>}
 </style>
 </head>
-<body class="<?= !empty($dsHero['enabled'])?'design-hero-active':'' ?>"
+<body class="skynet-site<?= $hasHeaderMedia ? ' design-hero-active' : '' ?>"
       style="<?= $e($cssVarText) ?>">
 <div class="page-bg design-page-bg"
      aria-hidden="true"
@@ -81,73 +89,33 @@ $pageFixed=!empty($dsPage['fixed']);
 </div>
 <?php endif; ?>
 <header class="site-header" style="--omega-hero-height:<?= (int)($dsHero['height']??300) ?>px">
-<?php if(!empty($dsHero['enabled']) && !empty($dsHero['url'])): ?>
-    <div class="design-header-media" aria-hidden="true">
-        <?php if(($dsHero['mode']??'')==='video'): ?>
-            <video autoplay muted loop playsinline
-                   style="object-position:<?= $e((string)($dsHero['position']??'center center')) ?>;filter:blur(<?= (int)($dsHero['blur']??0) ?>px) scale(1.02)">
-                <source src="<?= $e((string)$dsHero['url']) ?>">
-            </video>
-        <?php else: ?>
-            <div class="design-header-image"
-                 style="background-image:url('<?= $e((string)$dsHero['url']) ?>');background-position:<?= $e((string)($dsHero['position']??'center center')) ?>;filter:blur(<?= (int)($dsHero['blur']??0) ?>px) scale(1.02)"></div>
-        <?php endif; ?>
-        <div class="design-header-overlay"
-             style="background:rgba(0,0,0,<?= max(0,min(90,(int)($dsHero['overlay']??52)))/100 ?>)"></div>
-    </div>
+<?php if ($hasHeaderMedia): ?>
+    <?php $heroMedia = $dsHero; require __DIR__.'/hero_media.php'; ?>
 <?php endif; ?>
-    <div class="topline">
-        <div class="container topbar">
-            <span class="server-dot"></span>
-            <strong>Servidor <?= ((int)($stats['online'] ?? 0) >= 0) ? 'ONLINE' : 'OFFLINE' ?></strong>
-            <span class="muted">·</span>
-            <span><?= number_format((int)($stats['online'] ?? 0)) ?> jugadores conectados</span>
-            <div class="top-links">
-                <?php if($loggedAccount): ?>
-                    <a href="/account">⚔ <?= $e($loggedAccount) ?></a>
-                    <?php if($isAdmin): ?><a class="admin-top-link" href="/admin">⚙ Panel Admin</a><?php endif; ?>
-                    <form class="inline-logout" method="post" action="/logout"><input type="hidden" name="_csrf" value="<?= $e(\Omega\Core\Csrf::token()) ?>"><button type="submit">Salir</button></form>
-                <?php else: ?>
-                    <a href="/login">Mi Cuenta</a>
-                    <a href="/register">Crear Cuenta</a>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
-
-    <div class="container brand-row">
-        <a class="brand" href="/">
-            <span class="brand-mark">Ω</span>
-            <span>
-                <strong><?= $e($appName) ?></strong>
-                <small><?= $e($serverVersion) ?> · Old School Experience</small>
-            </span>
-        </a>
-        <div class="brand-status">
-            <div><span>ONLINE</span><strong><?= number_format((int)($stats['online'] ?? 0)) ?></strong></div>
-            <div><span>CUENTAS</span><strong><?= number_format((int)($stats['accounts'] ?? 0)) ?></strong></div>
-            <div><span>PERSONAJES</span><strong><?= number_format((int)($stats['characters'] ?? 0)) ?></strong></div>
-        </div>
-    </div>
-
+    <a class="skynet-skip" href="#main-content">Saltar al contenido</a>
     <nav class="main-nav" aria-label="Navegación principal">
         <div class="container nav-inner">
+            <a class="brand skynet-brand" href="/">
+                <span class="skynet-mark" aria-hidden="true"></span>
+                <strong><?= $e($appName) ?></strong>
+            </a>
             <button class="nav-toggle" type="button"
-                    aria-label="Abrir menú"
-                    aria-expanded="false"
-                    aria-controls="omega-main-menu">
+                    aria-label="Abrir menú" aria-expanded="false" aria-controls="omega-main-menu">
                 <span class="nav-toggle-icon" aria-hidden="true">☰</span>
             </button>
             <div class="nav-links" id="omega-main-menu">
-                <a class="<?= $active==='home'?'active':'' ?>" href="/">Inicio</a>
-                <a class="<?= $active==='news'?'active':'' ?>" href="/news">Noticias</a>
-                <a class="<?= $active==='guides'?'active':'' ?>" href="/guides">Guías</a>
-                <a class="<?= $active==='changelog'?'active':'' ?>" href="/changelog">Changelog</a>
-                <a class="<?= $active==='rankings'?'active':'' ?>" href="/rankings">Rankings</a>
-                <a class="<?= $active==='online'?'active':'' ?>" href="/online">Online</a>
-                <a class="<?= $active==='downloads'?'active':'' ?>" href="/downloads">Descargas</a>
-                <a class="<?= $active==='info'?'active':'' ?>" href="/info">Información</a>
-                <a class="<?= $active==='account'?'active':'' ?>" href="<?= $loggedAccount?'/account':'/login' ?>">Mi Cuenta</a>
+                <?php foreach ($navItems as $key=>[$href,$label]): ?>
+                    <a href="<?= $e($href) ?>" <?= $active === $key ? 'class="active" aria-current="page"' : '' ?>><?= $e($label) ?></a>
+                <?php endforeach; ?>
+                <a class="skynet-account" href="<?= $loggedAccount ? '/account' : '/login' ?>"
+                    <?= $active === 'account' ? 'aria-current="page"' : '' ?>><?= $e($loggedAccount ?: 'Mi cuenta') ?></a>
+                <?php if ($isAdmin): ?><a class="admin-top-link" href="/admin">Panel Admin</a><?php endif; ?>
+                <?php if ($loggedAccount): ?>
+                    <form class="inline-logout" method="post" action="/logout">
+                        <input type="hidden" name="_csrf" value="<?= $e(\Omega\Core\Csrf::token()) ?>">
+                        <button type="submit">Salir</button>
+                    </form>
+                <?php endif; ?>
             </div>
         </div>
     </nav>
@@ -158,7 +126,7 @@ $pageFixed=!empty($dsPage['fixed']);
 <?= $moduleZone('below_navigation') ?>
 <?= $renderAd('below_navigation') ?>
 
-<main>
+<main id="main-content" tabindex="-1">
 <?= $moduleZone('content_top') ?>
 <?= $renderAd('content_top') ?>
 <?= $body ?>
@@ -172,8 +140,8 @@ $pageFixed=!empty($dsPage['fixed']);
 <footer class="site-footer">
     <div class="container footer-grid">
         <div>
-            <div class="footer-brand"><span>Ω</span> <?= $e($appName) ?></div>
-            <p>MU Online clásico sobre MuEmu 0.97k Kayito. Web protegida por Omega MU CMS 2.0.</p>
+            <div class="footer-brand"><?= $e($appName) ?></div>
+            <p>Comunidad de MU Online · <?= $e($serverVersion) ?></p>
         </div>
         <div>
             <h4>Servidor</h4>
@@ -190,8 +158,8 @@ $pageFixed=!empty($dsPage['fixed']);
         </div>
         <div>
             <h4>Estado</h4>
-            <p><span class="server-dot"></span> GameServer conectado</p>
-            <p><?= number_format((int)($stats['guilds'] ?? 0)) ?> guilds registradas</p>
+            <a href="/online">Jugadores conectados</a>
+            <a href="/changelog">Historial de cambios</a>
         </div>
     </div>
     <div class="footer-bottom">
